@@ -16,7 +16,6 @@ class ScreenCapture:
     def __init__(self):
         """Initialize screen capture engine."""
         self.sct = mss.mss()
-        logger.info("ScreenCapture initialized")
 
     def capture_full_screen(self) -> Image.Image:
         """
@@ -35,8 +34,6 @@ class ScreenCapture:
 
             # Convert to PIL Image
             img = Image.frombytes('RGB', screenshot.size, screenshot.rgb)
-
-            logger.info(f"Screen captured: {img.size[0]}x{img.size[1]}")
             return img
 
         except Exception as e:
@@ -45,15 +42,15 @@ class ScreenCapture:
 
     def capture_and_resize(
         self,
-        max_width: int = 1920,
-        max_height: int = 1080
+        max_width: Optional[int] = 1920,
+        max_height: Optional[int] = 1080
     ) -> Tuple[Image.Image, float]:
         """
         Capture screen and resize if necessary, maintaining aspect ratio.
 
         Args:
-            max_width: Maximum width for resizing (default: 1920)
-            max_height: Maximum height for resizing (default: 1080)
+            max_width: Maximum width for resizing (default: 1920, None = no limit)
+            max_height: Maximum height for resizing (default: 1080, None = no limit)
 
         Returns:
             Tuple of (resized_image, scale_factor)
@@ -69,6 +66,11 @@ class ScreenCapture:
 
             # Calculate if resize is needed
             scale_factor = 1.0
+
+            # Skip resize if max_width or max_height is None
+            if max_width is None or max_height is None:
+                return img, scale_factor
+
             if original_width > max_width or original_height > max_height:
                 # Calculate scale factor to fit within max dimensions
                 width_ratio = max_width / original_width
@@ -82,13 +84,6 @@ class ScreenCapture:
                 # Resize image
                 img = img.resize((new_width, new_height), Image.LANCZOS)
                 scale_factor = 1.0 / scale_ratio
-
-                logger.info(
-                    f"Screen resized: {original_width}x{original_height} -> "
-                    f"{new_width}x{new_height} (scale factor: {scale_factor:.2f})"
-                )
-            else:
-                logger.info("Screen size within limits, no resize needed")
 
             return img, scale_factor
 
@@ -115,7 +110,6 @@ class ScreenCapture:
                 "height": primary_monitor["height"],
                 "monitor_count": len(self.sct.monitors) - 1  # Exclude 'all monitors'
             }
-            logger.debug(f"Monitor info: {info}")
             return info
 
         except Exception as e:
@@ -135,7 +129,6 @@ class ScreenCapture:
         """
         try:
             image.save(filepath)
-            logger.info(f"Screenshot saved to: {filepath}")
             return True
 
         except Exception as e:
@@ -168,7 +161,6 @@ class ScreenCapture:
                 "width": int(bbox["width"] * scale_factor),
                 "height": int(bbox["height"] * scale_factor)
             }
-            logger.debug(f"Scaled bbox: {bbox} -> {scaled_bbox} (factor: {scale_factor})")
             return scaled_bbox
 
         except Exception as e:
@@ -179,6 +171,5 @@ class ScreenCapture:
         """Cleanup resources."""
         try:
             self.sct.close()
-            logger.debug("ScreenCapture resources cleaned up")
         except:
             pass

@@ -20,14 +20,21 @@ def get_ocr_instance(lang='en'):
     if _ocr_instance is None:
         try:
             from paddleocr import PaddleOCR
-            logger.info(f"Loading PaddleOCR model (language: {lang})...")
+            import paddle
+
+            # Check if GPU is available
+            use_gpu = paddle.device.is_compiled_with_cuda()
+            if use_gpu:
+                logger.info("GPU detected - using GPU acceleration")
+            else:
+                logger.info("GPU not available - using CPU")
+
             _ocr_instance = PaddleOCR(
                 use_angle_cls=True,
                 lang=lang,
-                show_log=False,
-                use_gpu=False  # Set to True if CUDA available
+                use_gpu=use_gpu,
+                show_log=False
             )
-            logger.info("PaddleOCR model loaded successfully")
         except Exception as e:
             logger.error(f"Failed to load PaddleOCR: {e}")
             raise
@@ -46,7 +53,6 @@ class OCREngine:
         """
         self.language = language
         self.ocr = None  # Lazy loading
-        logger.info(f"OCREngine initialized (language: {language})")
 
     def _ensure_ocr_loaded(self):
         """Ensure OCR model is loaded."""
@@ -77,41 +83,46 @@ class OCREngine:
             # Convert PIL Image to numpy array
             img_array = np.array(image)
 
-            logger.info("Running OCR on image...")
             result = self.ocr.ocr(img_array, cls=True)
 
             # Parse results
             texts = []
-            if result and result[0]:
-                for idx, line in enumerate(result[0]):
-                    # line structure: [bbox_coords, (text, confidence)]
-                    bbox_coords = line[0]  # [[x1,y1], [x2,y2], [x3,y3], [x4,y4]]
-                    text_info = line[1]    # (text, confidence)
 
-                    text = text_info[0]
-                    confidence = float(text_info[1])
+            # PaddleOCR 2.8.1 returns: [[[bbox], (text, confidence)], ...]
+            if result and isinstance(result, list) and len(result) > 0:
+                first_result = result[0]
 
-                    # Calculate bounding box
-                    x_coords = [coord[0] for coord in bbox_coords]
-                    y_coords = [coord[1] for coord in bbox_coords]
+                # Check if this is the old format (list of [bbox, (text, conf)])
+                if first_result and isinstance(first_result, (list, tuple)):
+                    # Fallback to old format
+                    for idx, line in enumerate(result[0]):
+                        # line structure: [bbox_coords, (text, confidence)]
+                        bbox_coords = line[0]  # [[x1,y1], [x2,y2], [x3,y3], [x4,y4]]
+                        text_info = line[1]    # (text, confidence)
 
-                    x = int(min(x_coords))
-                    y = int(min(y_coords))
-                    width = int(max(x_coords) - min(x_coords))
-                    height = int(max(y_coords) - min(y_coords))
+                        text = text_info[0]
+                        confidence = float(text_info[1])
 
-                    texts.append({
-                        "text": text,
-                        "bbox": {
-                            "x": x,
-                            "y": y,
-                            "width": width,
-                            "height": height
-                        },
-                        "confidence": confidence
-                    })
+                        # Calculate bounding box
+                        x_coords = [coord[0] for coord in bbox_coords]
+                        y_coords = [coord[1] for coord in bbox_coords]
 
-            logger.info(f"OCR found {len(texts)} text blocks")
+                        x = int(min(x_coords))
+                        y = int(min(y_coords))
+                        width = int(max(x_coords) - min(x_coords))
+                        height = int(max(y_coords) - min(y_coords))
+
+                        texts.append({
+                            "text": text,
+                            "bbox": {
+                                "x": x,
+                                "y": y,
+                                "width": width,
+                                "height": height
+                            },
+                            "confidence": confidence
+                        })
+
             return texts
 
         except Exception as e:
@@ -164,10 +175,6 @@ class OCREngine:
 
             filtered.append(text_data)
 
-        logger.info(
-            f"Filtered texts: {len(texts)} -> {len(filtered)} "
-            f"(removed {removed_count})"
-        )
         return filtered
 
     def prioritize_texts(self, texts: List[Dict]) -> List[Dict]:
@@ -216,7 +223,6 @@ class OCREngine:
             reverse=True
         )
 
-        logger.debug(f"Texts prioritized: {len(sorted_texts)} items")
         return sorted_texts
 
     def preprocess_image(self, image: Image.Image, preset: str = "game") -> Image.Image:
@@ -268,7 +274,6 @@ class OCREngine:
 
             # Convert back to PIL
             processed = Image.fromarray(gray)
-            logger.debug(f"Image preprocessed with preset: {preset}")
             return processed
 
         except Exception as e:

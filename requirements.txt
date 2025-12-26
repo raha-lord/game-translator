@@ -5,8 +5,16 @@ PyQt5>=5.15.0
 mss>=9.0.0
 
 # OCR Engine
-paddleocr>=2.7.0
-paddlepaddle>=2.5.0
+paddleocr==2.8.1
+
+# PaddlePaddle - choose ONE version:
+# For CPU (default, works everywhere):
+paddlepaddle==3.0.0b2
+
+# For GPU (NVIDIA only, 4-9x faster OCR):
+# Uncomment if you have NVIDIA GPU - see GPU_SETUP.md
+# paddlepaddle-gpu==2.6.2  # For CUDA 12.x/13.x (RTX 30xx, 40xx)
+# paddlepaddle-gpu==2.6.1  # For CUDA 11.x (GTX 10xx, RTX 20xx)
 
 # Translation
 deep-translator>=1.11.0

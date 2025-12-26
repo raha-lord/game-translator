@@ -25,16 +25,24 @@ def create_test_image():
 
     # Try to use a default font, fallback to basic if not available
     try:
-        # Try to load a reasonable font
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+        # Try Windows fonts first
+        font_large = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 48)
+        font_medium = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 32)
+        font_small = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 20)
+        print("  Using Arial font (Windows)")
     except:
-        # Fallback to default font
-        print("  Note: Using default font (truetype fonts not found)")
-        font_large = ImageFont.load_default()
-        font_medium = ImageFont.load_default()
-        font_small = ImageFont.load_default()
+        try:
+            # Try Linux fonts
+            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+            font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32)
+            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+            print("  Using DejaVu font (Linux)")
+        except:
+            # Fallback to default font (very small!)
+            print("  WARNING: Using default font - text may be too small for OCR!")
+            font_large = ImageFont.load_default()
+            font_medium = ImageFont.load_default()
+            font_small = ImageFont.load_default()
 
     # Add test texts
     texts_to_add = [

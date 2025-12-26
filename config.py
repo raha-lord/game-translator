@@ -39,9 +39,9 @@ NOTIFICATION_DURATION = 3  # seconds
 AUTO_OPEN_RESULTS = True
 
 # Performance Settings
-SCREEN_RESIZE_MODE = 'normal'  # 'fast' (1280x720), 'normal' (1920x1080), 'quality' (no resize)
-MAX_SCREEN_WIDTH = 1920
-MAX_SCREEN_HEIGHT = 1080
+SCREEN_RESIZE_MODE = 'fast'  # 'fast' (1280x720), 'normal' (1920x1080), 'quality' (no resize)
+MAX_SCREEN_WIDTH = 1280  # Reduced for faster OCR
+MAX_SCREEN_HEIGHT = 720  # Reduced for faster OCR
 CACHE_SIZE = 1000  # Maximum number of cached translations
 CLEANUP_FILES_DAYS = 30  # Auto-delete files older than N days
 
@@ -50,7 +50,7 @@ SAVE_JSON = True
 SAVE_SCREENSHOTS = False
 
 # Logging Settings
-LOG_LEVEL = 'INFO'  # DEBUG, INFO, WARNING, ERROR
+LOG_LEVEL = 'DEBUG'  # DEBUG, INFO, WARNING, ERROR
 LOG_MAX_SIZE_MB = 10
 LOG_BACKUP_COUNT = 5
 

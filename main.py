@@ -5,41 +5,54 @@ Desktop application for real-time game text translation.
 Captures screen, performs OCR, translates text, and saves results with coordinates.
 """
 import sys
-import config
-from utils.logger import setup_root_logger
+import os
 
-# Setup logging
-logger = setup_root_logger()
+# Add error handling for imports
+try:
+    import config
+    from utils.logger import setup_root_logger
+
+    # Setup logging
+    logger = setup_root_logger()
+
+except Exception as e:
+    # If logging fails, print to console
+    print(f"ERROR: Failed to initialize logging: {e}")
+    print(f"Current directory: {os.getcwd()}")
+    print(f"Python path: {sys.path}")
+    input("Press Enter to exit...")
+    sys.exit(1)
 
 
 def main():
     """Main application entry point."""
     try:
-        logger.info("Initializing Game Translator...")
+        logger.info("Game Translator - Starting...")
 
         # Ensure required directories exist
         config.ensure_directories()
-        logger.info(f"Output directory: {config.OUTPUT_DIR}")
-        logger.info(f"Logs directory: {config.LOGS_DIR}")
 
-        # TODO: Initialize GUI
-        logger.info("GUI initialization will be implemented in next steps")
+        # Launch GUI
+        from PyQt5.QtWidgets import QApplication
+        from gui.main_window import MainWindow
 
-        # TODO: Initialize core components
-        logger.info("Core components initialization will be implemented in next steps")
+        app = QApplication(sys.argv)
+        window = MainWindow()
+        window.show()
 
-        logger.info("Game Translator initialized successfully")
-        logger.info("Press Ctrl+C to exit")
+        logger.info("GUI started")
 
-        # Keep application running
-        while True:
-            pass
+        sys.exit(app.exec_())
 
-    except KeyboardInterrupt:
-        logger.info("Application interrupted by user")
-        sys.exit(0)
     except Exception as e:
-        logger.error(f"Fatal error: {e}", exc_info=True)
+        logger.error("❌ FATAL ERROR")
+        logger.error(f"Error: {e}", exc_info=True)
+
+        # Pause so user can see the error
+        print("\n" + "="*60)
+        print("FATAL ERROR - See logs/app.log for details")
+        print("="*60)
+        input("Press Enter to exit...")
         sys.exit(1)
 
 

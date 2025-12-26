@@ -9,8 +9,11 @@ added_files = [
 
 # Скрытые импорты (библиотеки, которые PyInstaller может не найти автоматически)
 hidden_imports = [
+    # Core modules
     'paddleocr',
     'paddlepaddle',
+    'paddle',
+    'paddle.device',
     'deep_translator',
     'langdetect',
     'keyboard',
@@ -19,6 +22,15 @@ hidden_imports = [
     'cv2',
     'numpy',
     'PyQt5',
+
+    # XML modules (needed by pkg_resources)
+    'xml',
+    'xml.etree',
+    'xml.etree.ElementTree',
+
+    # Standard library modules sometimes missed
+    'pkg_resources',
+    'pkg_resources.py2_warn',
 ]
 
 a = Analysis(
@@ -34,9 +46,6 @@ a = Analysis(
         'matplotlib',  # Исключаем ненужные тяжелые библиотеки
         'tkinter',
         'unittest',
-        'email',
-        'http',
-        'xml',
         'pydoc',
     ],
     win_no_prefer_redirects=False,
