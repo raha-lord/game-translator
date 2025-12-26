@@ -1,0 +1,96 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Запускается при создании тега v1.0, v1.1 и т.д.
+  workflow_dispatch:  # Можно запустить вручную из GitHub UI
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Build executable with PyInstaller
+      run: |
+        pyinstaller game_translator.spec --clean
+
+    - name: Create output directory structure
+      run: |
+        mkdir -p release/GameTranslator
+        cp -r dist/GameTranslator/* release/GameTranslator/
+        cp README.md release/
+        cp BUILD.md release/
+      shell: bash
+
+    - name: Archive build
+      uses: actions/upload-artifact@v4
+      with:
+        name: GameTranslator-Windows
+        path: release/
+        retention-days: 90
+
+    - name: Zip release
+      run: |
+        cd release
+        Compress-Archive -Path GameTranslator -DestinationPath GameTranslator-Windows.zip
+      shell: pwsh
+
+    - name: Create Release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          release/GameTranslator-Windows.zip
+          README.md
+          BUILD.md
+        body: |
+          ## Game Translator - Windows Release
+
+          ### 📦 Установка
+
+          1. Скачайте `GameTranslator-Windows.zip`
+          2. Распакуйте в любую папку
+          3. Запустите `GameTranslator/GameTranslator.exe`
+          4. Готово! Python не требуется ✅
+
+          ### 📊 Что включено
+
+          - ✅ Захват экрана (MSS)
+          - ✅ OCR распознавание (PaddleOCR)
+          - ✅ Перевод на русский (Google Translate)
+          - ✅ Сохранение в JSON с координатами
+          - ✅ Кэширование переводов
+
+          ### ⚙️ Требования
+
+          - Windows 10/11 (64-bit)
+          - ~800 MB свободного места
+          - Интернет (для перевода)
+
+          ### 📝 Использование
+
+          См. подробную инструкцию в README.md
+
+          ---
+
+          **Размер:** ~500-800 MB (включает все зависимости)
+
+          **Первый запуск:** Может занять до минуты (загрузка OCR моделей)
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

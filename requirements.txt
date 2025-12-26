@@ -1,0 +1,29 @@
+# GUI Framework
+PyQt5>=5.15.0
+
+# Screen Capture
+mss>=9.0.0
+
+# OCR Engine
+paddleocr>=2.7.0
+paddlepaddle>=2.5.0
+
+# Translation
+deep-translator>=1.11.0
+
+# Image Processing
+Pillow>=10.0.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+
+# Hotkeys
+keyboard>=0.13.5
+
+# Language Detection (optional)
+langdetect>=1.0.9
+
+# Utilities
+python-dotenv>=1.0.0
+
+# Build Tools
+pyinstaller>=6.0.0
